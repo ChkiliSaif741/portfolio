@@ -11,7 +11,7 @@ type Props = {
   /** pinned scroll length in viewport heights */
   length?: number;
   chapter?: string;
-  /** load immediately (the preloader waits for it) instead of when the section gets near */
+  /** load immediately (the preloader waits for it) instead of after the preloader */
   eager?: boolean;
   children?: React.ReactNode;
 };
@@ -25,31 +25,39 @@ export default function ScrubVideo({ id, className = "", src, length = 1.5, chap
     () => {
       const v = video.current!;
       const mobile = window.matchMedia("(max-width: 767px)").matches;
-      const load = () => {
-        v.src = `${src}-${mobile ? 720 : 1080}.mp4`;
+      let blobUrl = "";
+      let cancelled = false;
+
+      // Download the whole file, then play it from memory. Streaming it instead means every
+      // scroll-seek into an unbuffered part fires a new range request, which thrashes the
+      // network and can leave a video blank until long after you've scrolled past it.
+      const load = async () => {
+        const url = `${src}-${mobile ? 720 : 1080}.mp4`;
+        try {
+          const blob = await (await fetch(url)).blob();
+          if (cancelled) return;
+          blobUrl = URL.createObjectURL(blob);
+          v.src = blobUrl;
+        } catch {
+          if (cancelled) return;
+          v.src = url; // fall back to streaming
+        }
         v.preload = "auto";
         v.load();
-        // iOS only buffers after a play() call.
+        // iOS only decodes frames after a play() call.
         v.play().then(() => v.pause()).catch(() => {});
       };
-
-      let io: IntersectionObserver | undefined;
+      // The hero loads right away (the preloader waits for it); later videos start as soon
+      // as the preloader is done, so they're ready long before you scroll to them.
       if (eager) load();
-      else {
-        // Start when the section is within one viewport, after the preloader.
-        io = new IntersectionObserver(
-          ([entry]) => {
-            if (!entry.isIntersecting) return;
-            io!.disconnect();
-            onLoaded(load);
-          },
-          { rootMargin: "150% 0px" },
-        );
-        io.observe(section.current!);
-      }
+      else onLoaded(load);
       v.addEventListener("loadedmetadata", () => ScrollTrigger.refresh(), { once: true });
 
-      if (reducedMotion()) return () => io?.disconnect();
+      const cleanup = () => {
+        cancelled = true;
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+      };
+      if (reducedMotion()) return cleanup;
 
       // Lenis already smooths the scroll, so scrub 1:1 and only seek when the frame changes.
       const frame = 1 / 24;
@@ -64,7 +72,7 @@ export default function ScrubVideo({ id, className = "", src, length = 1.5, chap
           if (Math.abs(v.currentTime - t) >= frame) v.currentTime = t;
         },
       });
-      return () => io?.disconnect();
+      return cleanup;
     },
     { scope: section },
   );
