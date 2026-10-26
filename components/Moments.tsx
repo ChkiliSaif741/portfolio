@@ -20,14 +20,14 @@ export default function Moments({ media }: { media: Resolved[] }) {
         const move = gsap.to(track, {
           x: () => -distance(),
           ease: "none",
-          scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${distance()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
+          scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${distance()}`, pin: true, scrub: true, invalidateOnRefresh: true },
         });
         gsap.utils.toArray<HTMLElement>(".moment").forEach((m, i) => {
           gsap.fromTo(m, { yPercent: i % 2 ? 8 : -8 }, { yPercent: i % 2 ? -8 : 8, ease: "none", scrollTrigger: { trigger: m, containerAnimation: move, start: "left right", end: "right left", scrub: true } });
           gsap.fromTo(
             m.querySelector(".moment__media"),
-            { filter: "grayscale(0.7) brightness(0.7)" },
-            { filter: "grayscale(0) brightness(1)", ease: "none", scrollTrigger: { trigger: m, containerAnimation: move, start: "left 85%", end: "left 35%", scrub: true } },
+            { opacity: 0.45 },
+            { opacity: 1, ease: "none", scrollTrigger: { trigger: m, containerAnimation: move, start: "left 95%", end: "left 62%", scrub: true } },
           );
         });
       });

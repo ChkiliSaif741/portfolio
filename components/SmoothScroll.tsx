@@ -14,6 +14,8 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     history.scrollRestoration = "manual";
     window.scrollTo(0, 0);
     document.fonts.ready.then(() => ScrollTrigger.refresh());
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener("load", refresh, { once: true });
     if (reducedMotion()) return;
 
     // Touch keeps native scrolling (syncTouch off by default) so iOS momentum feels right.

@@ -17,19 +17,6 @@ export default function Story({ photo, moments }: { photo: Resolved; moments: Re
   useGSAP(
     () => {
       if (reducedMotion()) return;
-      // The warm chapter: page background shifts while Story is on screen.
-      gsap.to(document.body, {
-        backgroundColor: "#14100B",
-        ease: "none",
-        scrollTrigger: { trigger: root.current, start: "top 60%", end: "top top", scrub: true },
-      });
-      gsap.to(document.body, {
-        backgroundColor: "#0A0A0B",
-        ease: "none",
-        immediateRender: false,
-        scrollTrigger: { trigger: root.current, start: "bottom bottom", end: "bottom top", scrub: true },
-      });
-
       gsap.fromTo(
         ".story__photo",
         { clipPath: "inset(18% 12% 18% 12%)" },
@@ -37,8 +24,15 @@ export default function Story({ photo, moments }: { photo: Resolved; moments: Re
       );
       gsap.fromTo(".story__photo img", { scale: 1.25 }, { scale: 1, ease: "none", scrollTrigger: { trigger: ".story__intro", start: "top bottom", end: "bottom top", scrub: true } });
 
-      const head = SplitText.create(".story__headline", { type: "lines", mask: "lines" });
-      gsap.from(head.lines, { yPercent: 105, stagger: 0.1, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".story__headline", start: "top 80%", once: true } });
+      // autoSplit re-splits (and rebuilds the tween) after the font loads or the width changes,
+      // so line masks never clip a stale layout.
+      SplitText.create(".story__headline", {
+        type: "lines",
+        mask: "lines",
+        autoSplit: true,
+        onSplit: (self) =>
+          gsap.from(self.lines, { yPercent: 105, stagger: 0.1, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".story__headline", start: "top 80%", once: true } }),
+      });
       gsap.utils.toArray<HTMLElement>(".story__text p").forEach((p) =>
         gsap.from(p, { y: 30, autoAlpha: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: p, start: "top 88%", once: true } }),
       );

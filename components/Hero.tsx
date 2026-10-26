@@ -24,7 +24,7 @@ export default function Hero() {
       });
 
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: document.getElementById("hero"), start: "top top", end: "+=150%", scrub: 0.5 },
+        scrollTrigger: { trigger: document.getElementById("hero"), start: "top top", end: "+=150%", scrub: true },
       });
       tl.to(name, { scale: 0.86, yPercent: -18, transformOrigin: "50% 100%", ease: "none" }, 0)
         .fromTo(".hero__headline", { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, ease: "power2.out", duration: 0.25 }, 0.3)
@@ -35,7 +35,7 @@ export default function Hero() {
   );
 
   return (
-    <ScrubVideo id="hero" className="hero" src="/assets/video/scene-1-architect" length={1.5} chapter="Intro">
+    <ScrubVideo id="hero" className="hero" src="/assets/video/scene-1-architect" length={1.5} chapter="Intro" eager>
       <div className="hero__inner" ref={root}>
         <p className="hero__eyebrow mono hero__intro">{hero.eyebrow}</p>
         <p className="hero__status mono hero__intro">

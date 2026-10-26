@@ -13,7 +13,7 @@ export default function Pillars() {
       if (reducedMotion()) return;
 
       const title = SplitText.create(".pillars__title", { type: "words", mask: "words" });
-      gsap.timeline({ scrollTrigger: { trigger: "#crafts", start: "top top", end: "+=150%", scrub: 0.5 } })
+      gsap.timeline({ scrollTrigger: { trigger: "#crafts", start: "top top", end: "+=150%", scrub: true } })
         .from(title.words, { yPercent: 110, stagger: 0.05, duration: 0.3, ease: "power3.out" }, 0.05)
         .to(".pillars__title", { autoAlpha: 0, y: -60, duration: 0.2 }, 0.75);
 
@@ -29,7 +29,7 @@ export default function Pillars() {
             start: "top top",
             end: () => `+=${distance()}`,
             pin: true,
-            scrub: 0.6,
+            scrub: true,
             invalidateOnRefresh: true,
           },
         });
